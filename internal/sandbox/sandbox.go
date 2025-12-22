@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
-	"syscall"
 
 	"github.com/deadlock-labs/monox/pkg/api"
 )
@@ -142,9 +141,7 @@ func (s *Sandbox) executeLocal(ctx context.Context, task *api.TargetConfig, work
 	cmd.Dir = workDir
 	cmd.Env = filterEnv(s.config.EnvVars)
 
-	cmd.SysProcAttr = &syscall.SysProcAttr{
-		Setpgid: true,
-	}
+	setSysProcAttr(cmd)
 
 	var stdout, stderr strings.Builder
 	cmd.Stdout = &stdout
