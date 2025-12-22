@@ -386,7 +386,6 @@ func (c *FineGrainedCache) computeTaskHash(refs []FileRef) string {
 
 // DiffCache provides incremental caching based on file diffs.
 type DiffCache struct {
-	baseHash     string
 	changedFiles map[string]bool
 	deletedFiles map[string]bool
 	cache        *FineGrainedCache
