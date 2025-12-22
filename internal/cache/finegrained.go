@@ -89,10 +89,8 @@ func NewFineGrainedCache(cacheDir, workspaceRoot string) (*FineGrainedCache, err
 		},
 	}
 
-	// Load existing manifest
-	if err := cache.loadManifest(); err != nil {
-		// Ignore if doesn't exist
-	}
+	// Load existing manifest (ignore error if doesn't exist)
+	_ = cache.loadManifest()
 
 	return cache, nil
 }
@@ -461,7 +459,7 @@ func (c *FineGrainedCache) Stats() (*FineGrainedCacheStats, error) {
 
 	// Count blobs and size
 	blobDir := filepath.Join(c.cacheDir, "blobs")
-	filepath.Walk(blobDir, func(path string, info os.FileInfo, err error) error {
+	_ = filepath.Walk(blobDir, func(path string, info os.FileInfo, err error) error {
 		if err != nil || info.IsDir() {
 			return nil
 		}
@@ -507,7 +505,7 @@ func (c *FineGrainedCache) Prune(maxAge time.Duration, maxSize int64) error {
 
 	// Remove unreferenced blobs
 	blobDir := filepath.Join(c.cacheDir, "blobs")
-	filepath.Walk(blobDir, func(path string, info os.FileInfo, err error) error {
+	_ = filepath.Walk(blobDir, func(path string, info os.FileInfo, err error) error {
 		if err != nil || info.IsDir() {
 			return nil
 		}
