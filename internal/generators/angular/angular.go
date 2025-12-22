@@ -8,8 +8,15 @@ import (
 	"path/filepath"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 	"gopkg.in/yaml.v3"
 )
+
+// titleCase converts a string to title case.
+func titleCase(s string) string {
+	return cases.Title(language.English).String(s)
+}
 
 // AppConfig holds configuration for Angular app generation.
 type AppConfig struct {
@@ -836,7 +843,7 @@ func GenerateLib(config LibConfig) ([]string, error) {
 	}
 
 	componentName := strings.ReplaceAll(config.Name, "-", "")
-	componentName = strings.Title(componentName)
+	componentName = titleCase(componentName)
 
 	// package.json
 	packageJSON := map[string]interface{}{
