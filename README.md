@@ -1,9 +1,5 @@
 # monox
 
-<p align="center">
-  <img src="docs/logo.png" alt="monox logo" width="200"/>
-</p>
-
 <h3 align="center">Polyglot Monorepo Management for Modern Stacks</h3>
 
 <p align="center">
