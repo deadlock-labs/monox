@@ -1,0 +1,211 @@
+{
+  "name": "monox",
+  "displayName": "Monox - Monorepo Tools",
+  "description": "Integrated monorepo management for VS Code with affected analysis, task running, and caching",
+  "version": "0.0.1",
+  "publisher": "monox",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages",
+    "Linters"
+  ],
+  "keywords": [
+    "monorepo",
+    "nx",
+    "bazel",
+    "turborepo",
+    "build",
+    "tasks"
+  ],
+  "activationEvents": [
+    "workspaceContains:monox.yaml",
+    "workspaceContains:monox.json"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "monox.run",
+        "title": "Monox: Run Task"
+      },
+      {
+        "command": "monox.runAffected",
+        "title": "Monox: Run Affected"
+      },
+      {
+        "command": "monox.generate",
+        "title": "Monox: Generate"
+      },
+      {
+        "command": "monox.graph",
+        "title": "Monox: Show Project Graph"
+      },
+      {
+        "command": "monox.cache.clear",
+        "title": "Monox: Clear Cache"
+      },
+      {
+        "command": "monox.refreshProjects",
+        "title": "Monox: Refresh Projects"
+      },
+      {
+        "command": "monox.lint",
+        "title": "Monox: Lint Module Boundaries"
+      },
+      {
+        "command": "monox.migrate",
+        "title": "Monox: Check for Dependency Updates"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "monoxProjects",
+          "name": "Monox Projects"
+        },
+        {
+          "id": "monoxTasks",
+          "name": "Monox Tasks"
+        },
+        {
+          "id": "monoxAffected",
+          "name": "Affected Projects"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "monox",
+          "title": "Monox",
+          "icon": "resources/monox.svg"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Monox",
+      "properties": {
+        "monox.path": {
+          "type": "string",
+          "default": "monox",
+          "description": "Path to the monox executable"
+        },
+        "monox.autoRefresh": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically refresh projects on file changes"
+        },
+        "monox.showAffectedOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show affected projects on file save"
+        },
+        "monox.defaultTarget": {
+          "type": "string",
+          "default": "build",
+          "description": "Default target to run"
+        },
+        "monox.graphLayout": {
+          "type": "string",
+          "enum": ["dagre", "elk", "force"],
+          "default": "dagre",
+          "description": "Graph visualization layout algorithm"
+        }
+      }
+    },
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "monox.run",
+          "when": "view == monoxProjects"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "monox.run",
+          "when": "resourceFilename == project.json || resourceFilename == project.yaml"
+        }
+      ]
+    },
+    "taskDefinitions": [
+      {
+        "type": "monox",
+        "required": ["project", "target"],
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "Project name"
+          },
+          "target": {
+            "type": "string",
+            "description": "Target to run"
+          },
+          "configuration": {
+            "type": "string",
+            "description": "Configuration name"
+          },
+          "args": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Additional arguments"
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "monox",
+        "owner": "monox",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.+):(\\d+):(\\d+): (error|warning): (.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ],
+    "languages": [
+      {
+        "id": "monox-yaml",
+        "aliases": ["Monox YAML"],
+        "filenames": ["monox.yaml", "project.yaml"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "monox.json",
+        "url": "./schemas/monox.schema.json"
+      },
+      {
+        "fileMatch": "**/project.json",
+        "url": "./schemas/project.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.0.0",
+    "@vscode/test-electron": "^2.3.0"
+  },
+  "dependencies": {
+    "yaml": "^2.3.0"
+  }
+}
