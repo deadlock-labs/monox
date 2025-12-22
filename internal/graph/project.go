@@ -261,7 +261,7 @@ func (g *ProjectGraph) Filter(names []string) *ProjectGraph {
 		}
 		for _, to := range deps {
 			if nameSet[to] {
-				filtered.AddDependency(from, to)
+				_ = filtered.AddDependency(from, to)
 			}
 		}
 	}
