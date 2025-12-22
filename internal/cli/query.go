@@ -206,9 +206,7 @@ func getDeps(project string, ws *workspace.Workspace, pg *graph.ProjectGraph) ([
 
 	deps := pg.GetDependencies(proj.Name)
 	result := make([]string, 0, len(deps))
-	for _, d := range deps {
-		result = append(result, d)
-	}
+	result = append(result, deps...)
 	sort.Strings(result)
 	return result, nil
 }
@@ -220,9 +218,7 @@ func getRdeps(project string, ws *workspace.Workspace, pg *graph.ProjectGraph) (
 
 	deps := pg.GetDependents(project)
 	result := make([]string, 0, len(deps))
-	for _, d := range deps {
-		result = append(result, d)
-	}
+	result = append(result, deps...)
 	sort.Strings(result)
 	return result, nil
 }
@@ -287,9 +283,7 @@ func getAllPaths(from, to string, ws *workspace.Workspace, pg *graph.ProjectGrap
 		}
 
 		deps := pg.GetDependencies(current)
-		for _, dep := range deps {
-			queue = append(queue, dep)
-		}
+		queue = append(queue, deps...)
 	}
 
 	// Trace back
