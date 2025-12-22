@@ -8,8 +8,15 @@ import (
 	"path/filepath"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 	"gopkg.in/yaml.v3"
 )
+
+// titleCase converts a string to title case.
+func titleCase(s string) string {
+	return cases.Title(language.English).String(s)
+}
 
 // AppConfig holds configuration for React app generation.
 type AppConfig struct {
@@ -619,7 +626,7 @@ func GenerateLib(config LibConfig) ([]string, error) {
 	createdFiles = append(createdFiles, indexPath)
 
 	// src/lib/component.tsx
-	componentName := strings.Title(strings.ReplaceAll(config.Name, "-", ""))
+	componentName := titleCase(strings.ReplaceAll(config.Name, "-", ""))
 	componentContent := fmt.Sprintf(`import './styles.css';
 
 export interface %sProps {
