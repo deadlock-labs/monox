@@ -20,7 +20,6 @@ builds:
     goos:
       - linux
       - darwin
-      - windows
     goarch:
       - amd64
       - arm64
@@ -116,7 +115,7 @@ brews:
       - default
     repository:
       owner: deadlock-labs
-      name: homebrew-tap
+      name: brew-tap
       branch: main
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     commit_author:
@@ -135,23 +134,6 @@ brews:
 
       # Install shell completions
       generate_completions_from_executable(bin/"monox", "completion")
-
-scoops:
-  - name: monox
-    ids:
-      - default
-    repository:
-      owner: deadlock-labs
-      name: scoop-bucket
-      branch: main
-      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    commit_author:
-      name: monox-bot
-      email: bot@monox.dev
-    commit_msg_template: "Scoop update for {{ .ProjectName }} version {{ .Tag }}"
-    homepage: "https://github.com/deadlock-labs/monox"
-    description: "Blazing fast polyglot monorepo management tool"
-    license: MIT
 
 nfpms:
   - id: packages
