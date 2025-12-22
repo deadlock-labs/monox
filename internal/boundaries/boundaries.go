@@ -3,7 +3,6 @@ package boundaries
 
 import (
 	"fmt"
-	"go/ast"
 	"go/parser"
 	"go/token"
 	"os"
@@ -312,6 +311,3 @@ func DefaultRules() []Rule {
 		},
 	}
 }
-
-// Ensure ast import is used
-var _ = ast.Package{}
