@@ -1,0 +1,13 @@
+# .github/dependabot.yml
+version: 2
+updates:
+  # Enable Dependabot for Go modules
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly" # How often to check for new versions
+    # Optional: group all Go module updates into a single PR
+    groups:
+      go-modules:
+        patterns:
+          - "*"
