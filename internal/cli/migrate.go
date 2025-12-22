@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -157,7 +156,7 @@ func runMigrateLatest(cmd *cobra.Command, args []string) error {
 				// Run go mod tidy
 				tidyCmd := exec.Command("go", "mod", "tidy")
 				tidyCmd.Dir = projectPath
-				tidyCmd.Run()
+				_ = tidyCmd.Run()
 			}
 
 		case "python":
@@ -170,7 +169,7 @@ func runMigrateLatest(cmd *cobra.Command, args []string) error {
 				if _, err := os.Stat(reqIn); err == nil {
 					cmd := exec.Command("pip-compile", "--upgrade", "requirements.in")
 					cmd.Dir = projectPath
-					cmd.Run()
+					_ = cmd.Run()
 				}
 				fmt.Printf("    %s\n", successStyle.Render("✓ Updated"))
 			}
@@ -274,25 +273,4 @@ func checkPythonUpdates(projectPath string) ([]PythonUpdate, error) {
 	}
 
 	return updates, nil
-}
-
-// fetchLatestVersion fetches the latest version from a registry
-func fetchLatestVersion(module string) (string, error) {
-	// For Go modules, use proxy.golang.org
-	url := fmt.Sprintf("https://proxy.golang.org/%s/@latest", module)
-	resp, err := http.Get(url)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-
-	var info struct {
-		Version string `json:"Version"`
-	}
-
-	if err := json.NewDecoder(resp.Body).Decode(&info); err != nil {
-		return "", err
-	}
-
-	return info.Version, nil
 }
