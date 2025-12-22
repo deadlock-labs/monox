@@ -42,9 +42,9 @@ func NewGCSCache(ctx context.Context, cfg GCSConfig, workspaceRoot string) (*GCS
 	var opts []option.ClientOption
 
 	if cfg.CredentialsFile != "" {
-		opts = append(opts, option.WithCredentialsFile(cfg.CredentialsFile))
+		opts = append(opts, option.WithCredentialsFile(cfg.CredentialsFile)) //nolint:staticcheck // WithCredentialsFile is valid for GCS client
 	} else if cfg.CredentialsJSON != "" {
-		opts = append(opts, option.WithCredentialsJSON([]byte(cfg.CredentialsJSON)))
+		opts = append(opts, option.WithCredentialsJSON([]byte(cfg.CredentialsJSON))) //nolint:staticcheck // WithCredentialsJSON is valid for GCS client
 	}
 
 	client, err := storage.NewClient(ctx, opts...)

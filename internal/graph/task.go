@@ -352,13 +352,13 @@ func BuildTaskGraph(projectGraph *ProjectGraph, taskNames []string, projects []*
 					if isSelfDep {
 						depID := TaskID{Project: project.Name, Task: cleanDepName}
 						if _, ok := taskGraph.GetTask(depID); ok {
-							taskGraph.AddDependency(taskID, depID)
+							_ = taskGraph.AddDependency(taskID, depID)
 						}
 					} else {
 						for _, depProject := range projectGraph.GetDependencies(project.Name) {
 							depID := TaskID{Project: depProject, Task: cleanDepName}
 							if _, ok := taskGraph.GetTask(depID); ok {
-								taskGraph.AddDependency(taskID, depID)
+								_ = taskGraph.AddDependency(taskID, depID)
 							}
 						}
 					}
@@ -369,7 +369,7 @@ func BuildTaskGraph(projectGraph *ProjectGraph, taskNames []string, projects []*
 				for _, tn := range taskNames {
 					depID := TaskID{Project: dep, Task: tn}
 					if _, ok := taskGraph.GetTask(depID); ok {
-						taskGraph.AddDependency(taskID, depID)
+						_ = taskGraph.AddDependency(taskID, depID)
 					}
 				}
 			}

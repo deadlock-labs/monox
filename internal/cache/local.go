@@ -308,8 +308,8 @@ func (h *Hasher) hashFiles(baseDir string, patterns []string) (string, error) {
 			continue
 		}
 
-		combined.Write([]byte(file))
-		combined.Write(content)
+		_, _ = combined.Write([]byte(file))
+		_, _ = combined.Write(content)
 	}
 
 	return fmt.Sprintf("%x", combined.Sum(nil)), nil
@@ -395,7 +395,7 @@ func (c *LocalCache) GetStats() (*CacheStats, error) {
 	}
 
 	outputDir := filepath.Join(c.cacheDir, "outputs")
-	filepath.WalkDir(outputDir, func(path string, d os.DirEntry, err error) error {
+	_ = filepath.WalkDir(outputDir, func(path string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
 		}

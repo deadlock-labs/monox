@@ -1,0 +1,197 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+# GoReleaser configuration for monox
+# Documentation: https://goreleaser.com
+
+version: 2
+
+project_name: monox
+
+before:
+  hooks:
+    - go mod tidy
+    - go generate ./...
+
+builds:
+  - id: monox
+    main: ./cmd/monox
+    binary: monox
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X github.com/deadlock-labs/monox/internal/version.Version={{.Version}}
+      - -X github.com/deadlock-labs/monox/internal/version.Commit={{.Commit}}
+      - -X github.com/deadlock-labs/monox/internal/version.Date={{.Date}}
+      - -X github.com/deadlock-labs/monox/internal/version.BuiltBy=goreleaser
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: default
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- .Version }}_
+      {{- .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - LICENSE
+      - CHANGELOG.md
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^chore:"
+      - Merge pull request
+      - Merge branch
+  groups:
+    - title: "🚀 Features"
+      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
+      order: 0
+    - title: "🐛 Bug Fixes"
+      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
+      order: 1
+    - title: "📚 Documentation"
+      regexp: '^.*?docs(\([[:word:]]+\))??!?:.+$'
+      order: 2
+    - title: "🔧 Maintenance"
+      order: 999
+
+release:
+  github:
+    owner: deadlock-labs
+    name: monox
+  draft: false
+  prerelease: auto
+  mode: replace
+  header: |
+    ## monox {{ .Version }}
+
+    ⚡ Blazing Fast Polyglot Monorepo Management
+
+  footer: |
+    ---
+
+    ### Installation
+
+    **Homebrew (macOS/Linux):**
+    ```bash
+    brew install deadlock-labs/tap/monox
+    ```
+
+    **Go:**
+    ```bash
+    go install github.com/deadlock-labs/monox/cmd/monox@{{ .Tag }}
+    ```
+
+    **Manual:**
+    Download the appropriate binary for your platform from the assets below.
+
+    ---
+    **Full Changelog**: https://github.com/deadlock-labs/monox/compare/{{ .PreviousTag }}...{{ .Tag }}
+
+brews:
+  - name: monox
+    ids:
+      - default
+    repository:
+      owner: deadlock-labs
+      name: brew-tap
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    commit_author:
+      name: monox-bot
+      email: bot@monox.dev
+    commit_msg_template: "Brew formula update for {{ .ProjectName }} version {{ .Tag }}"
+    directory: Formula
+    homepage: "https://github.com/deadlock-labs/monox"
+    description: "Blazing fast polyglot monorepo management tool"
+    license: "MIT"
+    skip_upload: auto
+    test: |
+      system "#{bin}/monox", "--version"
+    install: |
+      bin.install "monox"
+
+      # Install shell completions
+      generate_completions_from_executable(bin/"monox", "completion")
+
+scoops:
+  - name: monox
+    ids:
+      - default
+    repository:
+      owner: deadlock-labs
+      name: scoop-bucket
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    commit_author:
+      name: monox-bot
+      email: bot@monox.dev
+    commit_msg_template: "Scoop update for {{ .ProjectName }} version {{ .Tag }}"
+    homepage: "https://github.com/deadlock-labs/monox"
+    description: "Blazing fast polyglot monorepo management tool"
+    license: MIT
+
+nfpms:
+  - id: packages
+    package_name: monox
+    file_name_template: "{{ .ConventionalFileName }}"
+    vendor: deadlock-labs
+    homepage: https://github.com/deadlock-labs/monox
+    maintainer: deadlock-labs <maintainers@monox.dev>
+    description: "Blazing fast polyglot monorepo management tool"
+    license: MIT
+    formats:
+      - deb
+      - rpm
+      - apk
+    bindir: /usr/bin
+    section: utils
+    contents:
+      - src: ./LICENSE
+        dst: /usr/share/licenses/monox/LICENSE
+      - src: ./README.md
+        dst: /usr/share/doc/monox/README.md
+
+sboms:
+  - artifacts: archive
+
+signs:
+  - cmd: cosign
+    env:
+      - COSIGN_EXPERIMENTAL=1
+    certificate: "${artifact}.pem"
+    args:
+      - sign-blob
+      - "--output-certificate=${certificate}"
+      - "--output-signature=${signature}"
+      - "${artifact}"
+      - "--yes"
+    artifacts: checksum
+    output: true
+
+announce:
+  skip: "{{ gt (len .Prerelease) 0 }}"

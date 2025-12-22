@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
-	"github.com/fsnotify/fsnotify"
 	"github.com/deadlock-labs/monox/internal/workspace"
+	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/cobra"
 )
 
@@ -124,10 +124,6 @@ func runWatch(cmd *cobra.Command, args []string) error {
 		fmt.Printf("%s Changes detected in: %s\n",
 			dimStyle.Render(time.Now().Format("15:04:05")),
 			strings.Join(projectList, ", "))
-
-		// Build command args
-		cmdArgs := append([]string{"run"}, tasks...)
-		cmdArgs = append(cmdArgs, "--projects="+strings.Join(projectList, ","))
 
 		// Run monox
 		runCmd.SetArgs(append(tasks, "--projects="+strings.Join(projectList, ",")))

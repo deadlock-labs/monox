@@ -300,7 +300,7 @@ func (s *WorkerServer) Start() error {
 
 func (s *WorkerServer) healthHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("ok"))
+	_, _ = w.Write([]byte("ok"))
 }
 
 func (s *WorkerServer) executeHandler(w http.ResponseWriter, r *http.Request) {
@@ -313,7 +313,7 @@ func (s *WorkerServer) executeHandler(w http.ResponseWriter, r *http.Request) {
 	result := s.executeTask(&task)
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(result)
+	_ = json.NewEncoder(w).Encode(result)
 }
 
 func (s *WorkerServer) executeTask(task *TaskRequest) *TaskResult {
